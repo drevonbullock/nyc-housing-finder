@@ -9,7 +9,10 @@ Search real NYC affordable housing listings by borough, zip code, bedroom count,
 ## Screenshot
 
 <!-- Add screenshots here -->
-> _Screenshots coming soon_
+> <img width="2704" height="1696" alt="Image 3-7-26 at 12 49 AM" src="https://github.com/user-attachments/assets/90b5f944-6294-4f8d-8e87-8739fa048c58" />
+<img width="2704" height="1696" alt="Image 3-7-26 at 12 48 AM" src="https://github.com/user-attachments/assets/5f319185-8c1f-4999-aac1-d899bad9a6a4" />
+<img width="2704" height="1696" alt="Image 3-7-26 at 12 47 AM" src="https://github.com/user-attachments/assets/1d3a67f9-f2ce-490a-a412-afc5d985335d" />
+
 
 ---
 
