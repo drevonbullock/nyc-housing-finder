@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYC Housing Finder — Find Affordable Apartments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* ── Navbar ──────────────────────────────────────────────────────────── */
+    .navbar {
+      position:        sticky;
+      top:             0;
+      z-index:         50;
+      display:         flex;
+      align-items:     center;
+      justify-content: space-between;
+      padding:         0.9rem 1.5rem;
+      background:      rgba(10, 15, 30, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom:   1px solid #1e293b;
+    }
+
+    .navbar-brand {
+      font-size:      0.8rem;
+      font-weight:    700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color:          #2563eb;
+      text-decoration: none;
+    }
+
+    .navbar-actions {
+      display: flex;
+      gap:     0.75rem;
+    }
+
+    .nav-btn {
+      font-family:     inherit;
+      font-size:       0.875rem;
+      font-weight:     600;
+      padding:         0.5rem 1.1rem;
+      border-radius:   8px;
+      border:          none;
+      cursor:          pointer;
+      text-decoration: none;
+      display:         inline-flex;
+      align-items:     center;
+      transition:      background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .nav-btn-ghost {
+      background: transparent;
+      color:      #e2e8f0;
+      border:     1.5px solid #1e293b;
+    }
+    .nav-btn-ghost:hover { border-color: rgba(255,255,255,0.28); }
+
+    .nav-btn-primary {
+      background: #2563eb;
+      color:      #fff;
+      border:     1.5px solid transparent;
+    }
+    .nav-btn-primary:hover { background: #1d4ed8; }
+
+    /* ── Flash banner ── */
+    .flash-banner {
+      background:  rgba(37, 99, 235, 0.12);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.25);
+      color:       #93c5fd;
+      font-size:   0.875rem;
+      font-weight: 500;
+      text-align:  center;
+      padding:     0.65rem 1rem;
+      display:     none;
+    }
+    .flash-banner.visible { display: block; }
+
+    /* ── Listing modal ───────────────────────────────────────────────────── */
+    .modal-backdrop {
+      position:         fixed;
+      inset:            0;
+      background:       rgba(0, 0, 0, 0.65);
+      backdrop-filter:  blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index:          100;
+      display:          flex;
+      align-items:      center;
+      justify-content:  center;
+      padding:          1.5rem;
+      animation:        backdropIn 0.2s ease forwards;
+    }
+
+    .modal-backdrop.closing {
+      animation: backdropOut 0.18s ease forwards;
+    }
+
+    @keyframes backdropIn  { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes backdropOut { from { opacity: 1; } to { opacity: 0; } }
+
+    .modal {
+      background:    #0f172a;
+      border:        1.5px solid #1e293b;
+      border-radius: 16px;
+      padding:       2rem;
+      max-width:     520px;
+      width:         100%;
+      position:      relative;
+      max-height:    90vh;
+      overflow-y:    auto;
+      animation:     modalIn 0.22s cubic-bezier(0.2, 0, 0.2, 1) forwards;
+    }
+
+    .modal-backdrop.closing .modal {
+      animation: modalOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    @keyframes modalIn  { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes modalOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(12px) scale(0.97); } }
+
+    .modal-close {
+      position:    absolute;
+      top:         1rem;
+      right:       1rem;
+      background:  transparent;
+      border:      none;
+      color:       #94a3b8;
+      font-size:   1.4rem;
+      line-height: 1;
+      cursor:      pointer;
+      padding:     0.25rem 0.4rem;
+      border-radius: 6px;
+      transition:  color 0.15s, background 0.15s;
+    }
+    .modal-close:hover { color: #fff; background: rgba(255,255,255,0.07); }
+
+    .modal-type {
+      font-size:      0.72rem;
+      font-weight:    600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color:          #2563eb;
+      background:     rgba(37, 99, 235, 0.12);
+      padding:        0.25rem 0.6rem;
+      border-radius:  100px;
+      display:        inline-block;
+      margin-bottom:  0.75rem;
+    }
+
+    .modal-title {
+      font-size:     1.3rem;
+      font-weight:   800;
+      line-height:   1.25;
+      margin-bottom: 0.35rem;
+    }
+
+    .modal-address {
+      font-size:     0.9rem;
+      color:         #94a3b8;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-section {
+      border-top:  1px solid #1e293b;
+      padding-top: 1rem;
+      margin-top:  1rem;
+    }
+
+    .modal-section-label {
+      font-size:      0.72rem;
+      font-weight:    600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color:          #64748b;
+      margin-bottom:  0.6rem;
+    }
+
+    .modal-unit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:     0.75rem;
+    }
+
+    .modal-unit-cell {
+      background:    rgba(255,255,255,0.04);
+      border:        1px solid #1e293b;
+      border-radius: 8px;
+      padding:       0.65rem 0.5rem;
+      text-align:    center;
+    }
+
+    .modal-unit-count {
+      font-size:   1.3rem;
+      font-weight: 700;
+      display:     block;
+    }
+
+    .modal-unit-label {
+      font-size: 0.72rem;
+      color:     #94a3b8;
+    }
+
+    .modal-stat-row {
+      display:         flex;
+      justify-content: space-between;
+      font-size:       0.875rem;
+      color:           #cbd5e1;
+      padding:         0.3rem 0;
+    }
+
+    .modal-stat-row span:first-child { color: #94a3b8; }
+
+    .modal-tiers {
+      display:   flex;
+      flex-wrap: wrap;
+      gap:       0.4rem;
+    }
+
+    .modal-maps-link {
+      display:         flex;
+      align-items:     center;
+      gap:             0.4rem;
+      font-size:       0.875rem;
+      font-weight:     600;
+      color:           #2563eb;
+      text-decoration: none;
+      margin-top:      1.25rem;
+      padding:         0.6rem 0.9rem;
+      border:          1.5px solid rgba(37,99,235,0.3);
+      border-radius:   8px;
+      transition:      border-color 0.15s, background 0.15s;
+      width:           fit-content;
+    }
+    .modal-maps-link:hover { border-color: #2563eb; background: rgba(37,99,235,0.08); }
+
+    /* ── Modal action buttons ── */
+    .modal-actions {
+      display:        flex;
+      flex-direction: column;
+      gap:            0.75rem;
+      margin-top:     1.25rem;
+    }
+
+    .modal-btn-apply {
+      display:         flex;
+      align-items:     center;
+      justify-content: center;
+      gap:             0.4rem;
+      width:           100%;
+      padding:         0.75rem 1rem;
+      background:      #2563eb;
+      color:           #fff;
+      font-family:     inherit;
+      font-size:       0.95rem;
+      font-weight:     600;
+      border:          none;
+      border-radius:   8px;
+      cursor:          pointer;
+      text-decoration: none;
+      transition:      background 0.15s;
+    }
+    .modal-btn-apply:hover { background: #1d4ed8; }
+
+    .modal-apply-helper {
+      font-size:   0.78rem;
+      color:       #64748b;
+      text-align:  center;
+      margin-top:  -0.25rem;
+    }
+
+    .modal-btn-notify {
+      width:        100%;
+      padding:      0.75rem 1rem;
+      background:   transparent;
+      color:        #e2e8f0;
+      font-family:  inherit;
+      font-size:    0.95rem;
+      font-weight:  600;
+      border:       1.5px solid #1e293b;
+      border-radius: 8px;
+      cursor:       pointer;
+      transition:   border-color 0.15s;
+    }
+    .modal-btn-notify:hover { border-color: rgba(255,255,255,0.25); }
+
+    /* ── Inline notify form ── */
+    .notify-form-wrap {
+      overflow:   hidden;
+      max-height: 0;
+      transition: max-height 0.3s cubic-bezier(0.2, 0, 0.2, 1),
+                  opacity    0.25s ease;
+      opacity:    0;
+    }
+    .notify-form-wrap.open {
+      max-height: 400px;
+      opacity:    1;
+    }
+
+    .notify-form {
+      display:        flex;
+      flex-direction: column;
+      gap:            0.65rem;
+      padding-top:    0.9rem;
+      border-top:     1px solid #1e293b;
+      margin-top:     0.5rem;
+    }
+
+    .notify-form input {
+      font-family:   inherit;
+      font-size:     0.9rem;
+      color:         #fff;
+      background:    #0a0f1e;
+      border:        1.5px solid #1e293b;
+      border-radius: 8px;
+      padding:       0.6rem 0.8rem;
+      width:         100%;
+      outline:       none;
+      transition:    border-color 0.15s;
+    }
+    .notify-form input::placeholder { color: #475569; }
+    .notify-form input:focus        { border-color: #2563eb; }
+
+    .notify-form-submit {
+      padding:       0.65rem 1rem;
+      background:    #2563eb;
+      color:         #fff;
+      font-family:   inherit;
+      font-size:     0.9rem;
+      font-weight:   600;
+      border:        none;
+      border-radius: 8px;
+      cursor:        pointer;
+      transition:    background 0.15s;
+    }
+    .notify-form-submit:hover    { background: #1d4ed8; }
+    .notify-form-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .notify-msg {
+      font-size:    0.85rem;
+      padding:      0.6rem 0.8rem;
+      border-radius: 6px;
+      display:      none;
+    }
+    .notify-msg.success {
+      display:     block;
+      color:       #4ade80;
+      background:  rgba(74, 222, 128, 0.08);
+      border:      1px solid rgba(74, 222, 128, 0.2);
+      text-align:  center;
+      padding:     1rem;
+      font-weight: 500;
+    }
+    .notify-msg.error {
+      display:    block;
+      color:      #f87171;
+      background: rgba(248, 113, 113, 0.08);
+      border:     1px solid rgba(248, 113, 113, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== FLASH BANNER ===================== -->
+  <div class="flash-banner" id="flashBanner" role="status" aria-live="polite"></div>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="navbar" aria-label="Site navigation">
+    <a href="index.html" class="navbar-brand">NYC Housing Finder</a>
+    <div class="navbar-actions" id="navbarActions">
+      <!-- Populated by JS based on auth state -->
+    </div>
+  </nav>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="hero-inner">
+
+      <p class="hero-eyebrow">NYC Affordable Housing Finder</p>
+
+      <h1 class="hero-headline">
+        Find Your Next
+        <!-- Word cycling container.
+             The visible word slides out upward while the incoming word
+             slides in from below — replicating a spring slide-up effect
+             purely with CSS keyframes. -->
+        <span class="hero-cycle-wrapper" aria-live="polite">
+          <span class="hero-cycle-word" id="cycleWord">Brooklyn Home</span>
+        </span>
+      </h1>
+
+      <p class="hero-sub">
+        Real affordable housing listings updated daily
+      </p>
+
+      <div class="hero-ctas">
+        <a href="#search" class="btn btn-primary">Browse Listings</a>
+        <a href="login.html" class="btn btn-ghost">Sign Up Free</a>
+      </div>
+
+    </div>
+
+    <!-- Subtle animated background orbs (pure CSS, no JS) -->
+    <div class="hero-orb hero-orb--1" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb--2" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===================== SEARCH FORM ===================== -->
+  <section class="search-section" id="search">
+    <div class="search-inner">
+      <h2 class="search-title">Search Listings</h2>
+
+      <form class="search-form" id="searchForm">
+
+        <div class="form-group">
+          <label for="borough">Borough</label>
+          <select id="borough" name="borough">
+            <option value="">All Boroughs</option>
+            <option value="manhattan">Manhattan</option>
+            <option value="bronx">Bronx</option>
+            <option value="brooklyn">Brooklyn</option>
+            <option value="queens">Queens</option>
+            <option value="staten island">Staten Island</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="postcode">Zip Code</label>
+          <input
+            type="text"
+            id="postcode"
+            name="postcode"
+            placeholder="e.g. 10459"
+            maxlength="5"
+            pattern="\d{5}"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="bedrooms">Bedrooms</label>
+          <select id="bedrooms" name="bedrooms">
+            <option value="">Any</option>
+            <option value="studio">Studio</option>
+            <option value="1">1 Bedroom</option>
+            <option value="2">2 Bedrooms</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="income_level">Income Tier</label>
+          <select id="income_level" name="income_level">
+            <option value="">Any</option>
+            <option value="extremely_low">Extremely Low (0–30% AMI)</option>
+            <option value="very_low">Very Low (31–50% AMI)</option>
+            <option value="low">Low (51–80% AMI)</option>
+            <option value="moderate">Moderate (81–120% AMI)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-search">
+          Search
+        </button>
+
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== RESULTS ===================== -->
+  <section class="results-section" id="results" hidden>
+    <div class="results-inner">
+      <p class="results-meta" id="resultsMeta"></p>
+      <div class="results-grid" id="resultsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== MODAL ===================== -->
+  <!-- Injected by JS — not present in DOM until a card is clicked -->
+
+  <script>
+    // ── Auth state & navbar ──────────────────────────────────────────────────
+    try {
+      const token   = sessionStorage.getItem('auth_token');
+      const actions = document.getElementById('navbarActions');
+
+      if (token) {
+        let user = {};
+        try { user = JSON.parse(sessionStorage.getItem('auth_user') || '{}'); } catch (_) {}
+        actions.innerHTML = `
+          <a href="dashboard.html" class="nav-btn nav-btn-ghost">My Dashboard</a>
+          <button class="nav-btn nav-btn-primary" id="logoutBtn">Log Out</button>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          sessionStorage.removeItem('auth_token');
+          sessionStorage.removeItem('auth_user');
+          window.location.reload();
+        });
+      } else {
+        actions.innerHTML = `
+          <a href="login.html?tab=login" class="nav-btn nav-btn-ghost">Log In</a>
+          <a href="login.html"           class="nav-btn nav-btn-primary">Sign Up</a>
+        `;
+      }
+
+      // Flash banner (set by login.html on signup success)
+      const flash = sessionStorage.getItem('flash');
+      if (flash) {
+        sessionStorage.removeItem('flash');
+        const banner = document.getElementById('flashBanner');
+        banner.textContent = flash;
+        banner.classList.add('visible');
+        setTimeout(() => banner.classList.remove('visible'), 6000);
+      }
+    } catch (_) {
+      // Auth state unavailable (e.g. file:// restrictions) — show default nav
+      const actions = document.getElementById('navbarActions');
+      if (actions) {
+        actions.innerHTML = `
+          <a href="login.html?tab=login" class="nav-btn nav-btn-ghost">Log In</a>
+          <a href="login.html"           class="nav-btn nav-btn-primary">Sign Up</a>
+        `;
+      }
+    }
+
+    // ── Word cycling animation ───────────────────────────────────────────────
+    // Cycles through borough-specific labels every 2 seconds.
+    // Each transition: current word animates OUT (slide up + fade),
+    // new word animates IN (slide up from below + fade in).
+    // This mirrors the spring slide-up behaviour from framer-motion.
+
+    const WORDS = [
+      'Brooklyn Home',
+      'Queens Apartment',
+      'Bronx Studio',
+      'Manhattan Unit',
+      'Staten Island Gem',
+    ];
+
+    const el       = document.getElementById('cycleWord');
+    let   index    = 0;
+    let   animating = false;
+
+    function cycleWord() {
+      if (!el || animating) return;
+      animating = true;
+
+      // Step 1 — slide current word out upward
+      el.classList.add('exit');
+
+      el.addEventListener('animationend', function onExit(e) {
+        if (e.animationName !== 'wordExit') return;
+        el.removeEventListener('animationend', onExit);
+
+        // Step 2 — swap text, then slide new word in from below
+        index = (index + 1) % WORDS.length;
+        el.textContent = WORDS[index];
+        el.classList.remove('exit');
+        el.classList.add('enter');
+
+        el.addEventListener('animationend', function onEnter(e) {
+          if (e.animationName !== 'wordEnter') return;
+          el.removeEventListener('animationend', onEnter);
+          el.classList.remove('enter');
+          animating = false;
+        });
+      });
+    }
+
+    setInterval(cycleWord, 2000);
+
+    // ── Search form ──────────────────────────────────────────────────────────
+    const form           = document.getElementById('searchForm');
+    const resultsSection = document.getElementById('results');
+    const resultsMeta    = document.getElementById('resultsMeta');
+    const resultsGrid    = document.getElementById('resultsGrid');
+
+    // Listings store — keyed by index so card clicks can retrieve full data
+    let listingsStore = [];
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const params = new URLSearchParams();
+      const borough      = document.getElementById('borough').value;
+      const postcode     = document.getElementById('postcode').value.trim();
+      const bedrooms     = document.getElementById('bedrooms').value;
+      const income_level = document.getElementById('income_level').value;
+
+      if (borough)      params.set('borough',      borough);
+      if (postcode)     params.set('postcode',     postcode);
+      if (bedrooms)     params.set('bedrooms',     bedrooms);
+      if (income_level) params.set('income_level', income_level);
+      params.set('limit', '20');
+
+      resultsMeta.textContent = 'Searching…';
+      resultsGrid.innerHTML   = '';
+      resultsSection.hidden   = false;
+      resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+      try {
+        const res  = await fetch(`http://localhost:3000/api/search?${params}`);
+        const json = await res.json();
+
+        if (!res.ok) {
+          resultsMeta.textContent = json.error || 'Search failed.';
+          return;
+        }
+
+        resultsMeta.textContent =
+          `${json.count} listing${json.count !== 1 ? 's' : ''} found` +
+          (json.source === 'cache' ? ` (cached ${json.cached_at})` : '');
+
+        if (json.count === 0) {
+          resultsGrid.innerHTML = '<p class="empty-state">No listings matched your search. Try broadening your filters.</p>';
+          return;
+        }
+
+        listingsStore = json.results;
+        resultsGrid.innerHTML = json.results.map(renderCard).join('');
+
+      } catch {
+        resultsMeta.textContent = 'Unable to reach the server. Please try again.';
+      }
+    });
+
+    // Open modal when any card is clicked (event delegation)
+    resultsGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.listing-card');
+      if (!card) return;
+      const idx = parseInt(card.dataset.idx, 10);
+      openModal(listingsStore[idx]);
+    });
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderCard(listing, idx) {
+      const address = `${listing.house_number} ${listing.street_name}`;
+      const tiers   = listing.income_tiers.map(t =>
+        `<span class="tier-badge">${esc(t)}</span>`
+      ).join('');
+      const bedInfo = [
+        listing.studio_units > 0 ? `${listing.studio_units} Studio` : '',
+        listing._1_br_units  > 0 ? `${listing._1_br_units} 1BR`    : '',
+        listing._2_br_units  > 0 ? `${listing._2_br_units} 2BR`    : '',
+      ].filter(Boolean).join(' · ') || 'Unit mix unavailable';
+
+      return `
+        <div class="listing-card" data-idx="${idx}" style="cursor:pointer" role="button" tabindex="0" aria-label="View details for ${esc(listing.project_name)}">
+          <div class="listing-card__header">
+            <span class="listing-type">${esc(listing.reporting_construction_type)}</span>
+          </div>
+          <h3 class="listing-name">${esc(listing.project_name)}</h3>
+          <p class="listing-address">${esc(address)}, ${esc(listing.borough)} ${esc(listing.postcode)}</p>
+          <p class="listing-units">${bedInfo}</p>
+          <div class="listing-tiers">${tiers}</div>
+          <p class="listing-total">${listing.counted_rental_units} rental unit${listing.counted_rental_units !== 1 ? 's' : ''}</p>
+        </div>
+      `;
+    }
+
+    // ── Modal ─────────────────────────────────────────────────────────────────
+    let activeBackdrop = null;
+
+    function openModal(listing) {
+      const address  = `${listing.house_number} ${listing.street_name}, ${listing.borough} ${listing.postcode}`;
+      const mapsURL  = `https://maps.google.com/?q=${listing.latitude},${listing.longitude}`;
+      const tiers    = listing.income_tiers.map(t =>
+        `<span class="tier-badge">${esc(t)}</span>`
+      ).join('') || '<span style="color:#64748b;font-size:.85rem">None listed</span>';
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-label', listing.project_name);
+
+      backdrop.innerHTML = `
+        <div class="modal">
+          <button class="modal-close" aria-label="Close">&times;</button>
+
+          <span class="modal-type">${esc(listing.reporting_construction_type)}</span>
+          <h2 class="modal-title">${esc(listing.project_name)}</h2>
+          <p class="modal-address">${esc(address)}</p>
+
+          <div class="modal-section">
+            <p class="modal-section-label">Unit Breakdown</p>
+            <div class="modal-unit-grid">
+              <div class="modal-unit-cell">
+                <span class="modal-unit-count">${listing.studio_units}</span>
+                <span class="modal-unit-label">Studio</span>
+              </div>
+              <div class="modal-unit-cell">
+                <span class="modal-unit-count">${listing._1_br_units}</span>
+                <span class="modal-unit-label">1 Bedroom</span>
+              </div>
+              <div class="modal-unit-cell">
+                <span class="modal-unit-count">${listing._2_br_units}</span>
+                <span class="modal-unit-label">2 Bedrooms</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-section">
+            <p class="modal-section-label">Units</p>
+            <div class="modal-stat-row">
+              <span>Total units</span><span>${listing.total_units}</span>
+            </div>
+            <div class="modal-stat-row">
+              <span>Rental units</span><span>${listing.counted_rental_units}</span>
+            </div>
+          </div>
+
+          <div class="modal-section">
+            <p class="modal-section-label">Income Tiers</p>
+            <div class="modal-tiers">${tiers}</div>
+          </div>
+
+          <a class="modal-maps-link" href="${mapsURL}" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            View on Google Maps
+          </a>
+
+          <div class="modal-actions">
+            <a class="modal-btn-apply" href="https://housingconnect.nyc.gov" target="_blank" rel="noopener noreferrer">
+              Apply on NYC Housing Connect
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+            <p class="modal-apply-helper">You'll be redirected to the official NYC affordable housing portal</p>
+
+            <button class="modal-btn-notify" id="modalNotifyToggle" type="button">
+              Get Notified About This Listing
+            </button>
+
+            <div class="notify-form-wrap" id="notifyFormWrap">
+              <form class="notify-form" id="notifyForm" novalidate>
+                <input type="text"  id="notifyName"  placeholder="Full Name"           required />
+                <input type="email" id="notifyEmail" placeholder="Email Address"       required />
+                <input type="tel"   id="notifyPhone" placeholder="Phone (optional)"    />
+                <p class="notify-msg" id="notifyMsg"></p>
+                <button class="notify-form-submit" id="notifySubmit" type="submit">Notify Me</button>
+              </form>
+              <p class="notify-msg" id="notifySuccess"></p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(backdrop);
+      document.body.style.overflow = 'hidden';
+      activeBackdrop = backdrop;
+
+      // Focus the close button for keyboard accessibility
+      backdrop.querySelector('.modal-close').focus();
+
+      backdrop.querySelector('.modal-close').addEventListener('click', closeModal);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+
+      // Toggle notify form open/closed
+      backdrop.querySelector('#modalNotifyToggle').addEventListener('click', () => {
+        const wrap = backdrop.querySelector('#notifyFormWrap');
+        wrap.classList.toggle('open');
+      });
+
+      // Notify form submit
+      backdrop.querySelector('#notifyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameEl  = backdrop.querySelector('#notifyName');
+        const emailEl = backdrop.querySelector('#notifyEmail');
+        const phoneEl = backdrop.querySelector('#notifyPhone');
+        const msgEl   = backdrop.querySelector('#notifyMsg');
+        const submitEl = backdrop.querySelector('#notifySubmit');
+
+        const name  = nameEl.value.trim();
+        const email = emailEl.value.trim();
+        const phone = phoneEl.value.trim();
+
+        // Frontend validation
+        msgEl.className = 'notify-msg';
+        msgEl.textContent = '';
+
+        if (!name) {
+          msgEl.className = 'notify-msg error';
+          msgEl.textContent = 'Please enter your full name.';
+          nameEl.focus();
+          return;
+        }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          msgEl.className = 'notify-msg error';
+          msgEl.textContent = 'Please enter a valid email address.';
+          emailEl.focus();
+          return;
+        }
+
+        submitEl.disabled = true;
+        submitEl.textContent = 'Submitting…';
+
+        try {
+          const res  = await fetch('http://localhost:3000/api/notify', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify({ name, email, phone, project_name: listing.project_name, address }),
+          });
+          const json = await res.json();
+
+          if (!res.ok) {
+            msgEl.className   = 'notify-msg error';
+            msgEl.textContent = json.error || 'Something went wrong. Please try again.';
+            submitEl.disabled    = false;
+            submitEl.textContent = 'Notify Me';
+          } else {
+            // Hide form, show success outside it so it isn't hidden
+            backdrop.querySelector('#notifyForm').style.display = 'none';
+            const successEl = backdrop.querySelector('#notifySuccess');
+            successEl.className   = 'notify-msg success';
+            successEl.textContent = "✓ You're on the list! We'll reach out when applications open.";
+          }
+        } catch {
+          msgEl.className   = 'notify-msg error';
+          msgEl.textContent = 'Unable to reach the server. Please try again.';
+          submitEl.disabled    = false;
+          submitEl.textContent = 'Notify Me';
+        }
+      });
+    }
+
+    function closeModal() {
+      if (!activeBackdrop) return;
+      activeBackdrop.classList.add('closing');
+      activeBackdrop.addEventListener('animationend', () => {
+        activeBackdrop.remove();
+        activeBackdrop = null;
+        document.body.style.overflow = '';
+      }, { once: true });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+
+</body>
+</html>

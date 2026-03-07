@@ -1,0 +1,385 @@
+/* styles.css - NYC Housing Finder global stylesheet */
+
+/* ── Reset & base ────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:       #0a0f1e;
+  --navy-light: #0f172a;
+  --blue:       #2563eb;
+  --blue-hover: #1d4ed8;
+  --white:      #ffffff;
+  --text-muted: #94a3b8;
+  --border:     #1e293b;
+  --card-bg:    #0f172a;
+  --radius:     12px;
+  --font:       'Inter', system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background:  var(--navy);
+  color:       var(--white);
+  min-height:  100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+.hero {
+  position:        relative;
+  overflow:        hidden;
+  min-height:      72vh;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  padding:         2rem 1.5rem;
+  text-align:      center;
+}
+
+.hero-inner {
+  position:  relative;
+  z-index:   2;
+  max-width: 760px;
+  width:     100%;
+}
+
+.hero-eyebrow {
+  display:        inline-block;
+  font-size:      0.8rem;
+  font-weight:    600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color:          var(--blue);
+  margin-bottom:  1.25rem;
+  padding:        0.35rem 0.85rem;
+  border:         1px solid rgba(37, 99, 235, 0.35);
+  border-radius:  100px;
+}
+
+.hero-headline {
+  font-size:       clamp(1.9rem, 4.5vw, 3rem);
+  font-weight:     800;
+  line-height:     1.1;
+  letter-spacing:  -0.02em;
+  margin-bottom:   1.5rem;
+  display:         flex;
+  flex-wrap:       wrap;
+  align-items:     center;
+  justify-content: center;
+  gap:             0 0.35em;
+}
+
+/* Clip area that masks the word during the slide animation.
+   Fixed min-width sized to the longest word ("Queens Apartment")
+   so the headline height never shifts as words cycle. */
+.hero-cycle-wrapper {
+  display:    inline-block;
+  overflow:   hidden;
+  padding:    0.05em 0;
+  color:      var(--blue);
+  min-width:  11.5em;
+  text-align: center;
+}
+
+.hero-cycle-word {
+  display:     inline-block;
+  white-space: nowrap;
+}
+
+/* ── Word cycle keyframes ── */
+
+/* Current word exits: slides up and fades out */
+@keyframes wordExit {
+  0%   { transform: translateY(0);     opacity: 1; }
+  100% { transform: translateY(-110%); opacity: 0; }
+}
+
+/* New word enters: slides up from below, slight overshoot for spring feel */
+@keyframes wordEnter {
+  0%   { transform: translateY(110%);  opacity: 0; }
+  60%  { transform: translateY(-6%);   opacity: 1; }
+  100% { transform: translateY(0);     opacity: 1; }
+}
+
+.hero-cycle-word.exit {
+  animation: wordExit 0.35s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.hero-cycle-word.enter {
+  animation: wordEnter 0.45s cubic-bezier(0.2, 0, 0.2, 1) forwards;
+}
+
+/* ── Hero sub & CTAs ── */
+.hero-sub {
+  font-size:    clamp(1rem, 2.5vw, 1.2rem);
+  color:        var(--text-muted);
+  max-width:    520px;
+  margin:       0 auto 2.5rem;
+  line-height:  1.6;
+}
+
+.hero-ctas {
+  display:         flex;
+  gap:             1rem;
+  justify-content: center;
+  flex-wrap:       wrap;
+}
+
+/* ── Background orbs (pure CSS, no JS) ── */
+.hero-orb {
+  position:       absolute;
+  border-radius:  50%;
+  filter:         blur(80px);
+  pointer-events: none;
+  z-index:        1;
+}
+
+.hero-orb--1 {
+  width:      500px;
+  height:     500px;
+  background: rgba(37, 99, 235, 0.15);
+  top:        -150px;
+  right:      -120px;
+  animation:  orbFloat 8s ease-in-out infinite alternate;
+}
+
+.hero-orb--2 {
+  width:      400px;
+  height:     400px;
+  background: rgba(37, 99, 235, 0.08);
+  bottom:     -100px;
+  left:       -80px;
+  animation:  orbFloat 10s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes orbFloat {
+  from { transform: translateY(0)    scale(1);    }
+  to   { transform: translateY(30px) scale(1.05); }
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.btn {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  font-family:     var(--font);
+  font-size:       0.95rem;
+  font-weight:     600;
+  padding:         0.75rem 1.75rem;
+  border-radius:   var(--radius);
+  border:          none;
+  cursor:          pointer;
+  text-decoration: none;
+  transition:      background 0.18s, color 0.18s, border-color 0.18s, transform 0.12s;
+  white-space:     nowrap;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--blue);
+  color:      var(--white);
+}
+.btn-primary:hover { background: var(--blue-hover); }
+
+.btn-ghost {
+  background: transparent;
+  color:      var(--white);
+  border:     1.5px solid var(--border);
+}
+.btn-ghost:hover { border-color: rgba(255, 255, 255, 0.3); }
+
+/* ── Search section ─────────────────────────────────────────────────────── */
+.search-section {
+  background: var(--navy-light);
+  padding:    4rem 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.search-inner {
+  max-width: 900px;
+  margin:    0 auto;
+}
+
+.search-title {
+  font-size:     1.6rem;
+  font-weight:   700;
+  margin-bottom: 2rem;
+  text-align:    center;
+}
+
+.search-form {
+  display:               grid;
+  gap:                   1rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items:           end;
+}
+
+.form-group {
+  display:        flex;
+  flex-direction: column;
+  gap:            0.4rem;
+}
+
+.form-group label {
+  font-size:      0.8rem;
+  font-weight:    600;
+  color:          var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.form-group input,
+.form-group select {
+  font-family:   var(--font);
+  font-size:     0.95rem;
+  color:         var(--white);
+  background:    var(--navy);
+  border:        1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding:       0.65rem 0.9rem;
+  width:         100%;
+  outline:       none;
+  transition:    border-color 0.15s;
+  appearance:    none;
+}
+
+.form-group input::placeholder { color: #475569; }
+
+.form-group input:focus,
+.form-group select:focus { border-color: var(--blue); }
+
+.form-group select {
+  background-image:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:   no-repeat;
+  background-position: right 0.75rem center;
+  padding-right:       2.25rem;
+}
+
+.btn-search {
+  height:     100%;
+  min-height: 46px;
+}
+
+/* ── Results section ────────────────────────────────────────────────────── */
+.results-section {
+  padding: 3rem 1.5rem 5rem;
+}
+
+.results-inner {
+  max-width: 1100px;
+  margin:    0 auto;
+}
+
+.results-meta {
+  font-size:     0.9rem;
+  color:         var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.results-grid {
+  display:               grid;
+  gap:                   1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.empty-state {
+  color:     var(--text-muted);
+  font-size: 0.95rem;
+  padding:   2rem 0;
+}
+
+/* ── Listing card ── */
+.listing-card {
+  background:     var(--card-bg);
+  border:         1.5px solid var(--border);
+  border-radius:  var(--radius);
+  padding:        1.4rem;
+  display:        flex;
+  flex-direction: column;
+  gap:            0.6rem;
+  transition:     border-color 0.18s, transform 0.18s;
+}
+
+.listing-card:hover {
+  border-color: rgba(37, 99, 235, 0.5);
+  transform:    translateY(-2px);
+}
+
+.listing-card__header {
+  display:     flex;
+  align-items: center;
+  gap:         0.5rem;
+}
+
+.listing-type {
+  font-size:      0.72rem;
+  font-weight:    600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color:          var(--blue);
+  background:     rgba(37, 99, 235, 0.12);
+  padding:        0.25rem 0.6rem;
+  border-radius:  100px;
+}
+
+.listing-name {
+  font-size:   1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.listing-address {
+  font-size: 0.875rem;
+  color:     var(--text-muted);
+}
+
+.listing-units {
+  font-size:   0.875rem;
+  color:       #cbd5e1;
+  font-weight: 500;
+}
+
+.listing-tiers {
+  display:    flex;
+  flex-wrap:  wrap;
+  gap:        0.4rem;
+  margin-top: 0.2rem;
+}
+
+.tier-badge {
+  font-size:     0.72rem;
+  font-weight:   600;
+  padding:       0.2rem 0.55rem;
+  border-radius: 100px;
+  background:    rgba(255, 255, 255, 0.07);
+  color:         #e2e8f0;
+  border:        1px solid rgba(255, 255, 255, 0.1);
+}
+
+.listing-total {
+  font-size:   0.8rem;
+  color:       var(--text-muted);
+  margin-top:  auto;
+  padding-top: 0.4rem;
+  border-top:  1px solid var(--border);
+}
+
+/* ── Mobile ─────────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .hero-headline {
+    flex-direction: column;
+    gap:            0.2em;
+  }
+
+  .hero-ctas {
+    flex-direction: column;
+    align-items:    stretch;
+  }
+
+  .search-form {
+    grid-template-columns: 1fr;
+  }
+}

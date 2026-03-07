@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYC Housing Finder — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #0a0f1e;
+      --navy-light: #0f172a;
+      --blue:       #2563eb;
+      --blue-hover: #1d4ed8;
+      --white:      #ffffff;
+      --text-muted: #94a3b8;
+      --border:     #1e293b;
+      --font:       'Inter', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background:  var(--navy);
+      color:       var(--white);
+      min-height:  100vh;
+      display:     flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Back link ── */
+    .back-link {
+      position:        fixed;
+      top:             1.25rem;
+      left:            1.5rem;
+      display:         flex;
+      align-items:     center;
+      gap:             0.35rem;
+      font-size:       0.875rem;
+      font-weight:     500;
+      color:           var(--text-muted);
+      text-decoration: none;
+      transition:      color 0.15s;
+      z-index:         10;
+    }
+    .back-link:hover { color: var(--white); }
+    .back-link svg   { flex-shrink: 0; }
+
+    /* ── Page layout ── */
+    .auth-page {
+      flex:            1;
+      display:         flex;
+      align-items:     center;
+      justify-content: center;
+      padding:         5rem 1.5rem 3rem;
+    }
+
+    /* ── Card ── */
+    .auth-card {
+      background:    var(--navy-light);
+      border:        1.5px solid var(--border);
+      border-radius: 16px;
+      padding:       2.5rem 2rem;
+      width:         100%;
+      max-width:     440px;
+    }
+
+    .auth-logo {
+      font-size:      0.72rem;
+      font-weight:    600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color:          var(--blue);
+      margin-bottom:  1.5rem;
+      display:        inline-block;
+    }
+
+    /* ── Tabs ── */
+    .auth-tabs {
+      display:       flex;
+      gap:           0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+
+    .auth-tab {
+      flex:            1;
+      background:      transparent;
+      border:          none;
+      color:           var(--text-muted);
+      font-family:     var(--font);
+      font-size:       0.95rem;
+      font-weight:     600;
+      padding:         0.75rem 0;
+      cursor:          pointer;
+      position:        relative;
+      transition:      color 0.18s;
+    }
+
+    .auth-tab::after {
+      content:    '';
+      position:   absolute;
+      bottom:     -1px;
+      left:       0;
+      right:      0;
+      height:     2px;
+      background: var(--blue);
+      transform:  scaleX(0);
+      transition: transform 0.2s ease;
+    }
+
+    .auth-tab.active        { color: var(--white); }
+    .auth-tab.active::after { transform: scaleX(1); }
+
+    /* ── Panel visibility ── */
+    .auth-panel         { display: none; }
+    .auth-panel.visible { display: block; }
+
+    /* ── Form elements ── */
+    .field {
+      display:        flex;
+      flex-direction: column;
+      gap:            0.4rem;
+      margin-bottom:  1rem;
+    }
+
+    .field label {
+      font-size:      0.78rem;
+      font-weight:    600;
+      color:          var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field input {
+      font-family:   var(--font);
+      font-size:     0.95rem;
+      color:         var(--white);
+      background:    var(--navy);
+      border:        1.5px solid var(--border);
+      border-radius: 10px;
+      padding:       0.7rem 0.9rem;
+      width:         100%;
+      outline:       none;
+      transition:    border-color 0.15s;
+    }
+    .field input::placeholder { color: #475569; }
+    .field input:focus        { border-color: var(--blue); }
+    .field input.error        { border-color: #f87171; }
+
+    .field-error {
+      font-size:  0.8rem;
+      color:      #f87171;
+      min-height: 1.1em;
+    }
+
+    /* ── Submit button ── */
+    .auth-submit {
+      width:         100%;
+      padding:       0.8rem 1rem;
+      background:    var(--blue);
+      color:         var(--white);
+      font-family:   var(--font);
+      font-size:     0.95rem;
+      font-weight:   600;
+      border:        none;
+      border-radius: 10px;
+      cursor:        pointer;
+      transition:    background 0.15s, transform 0.1s;
+      margin-top:    0.5rem;
+    }
+    .auth-submit:hover    { background: var(--blue-hover); }
+    .auth-submit:active   { transform: scale(0.98); }
+    .auth-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ── Form-level error / success ── */
+    .form-msg {
+      font-size:     0.875rem;
+      padding:       0.7rem 0.9rem;
+      border-radius: 8px;
+      margin-top:    1rem;
+      display:       none;
+    }
+    .form-msg.error {
+      display:    block;
+      color:      #f87171;
+      background: rgba(248, 113, 113, 0.08);
+      border:     1px solid rgba(248, 113, 113, 0.2);
+    }
+    .form-msg.success {
+      display:    block;
+      color:      #4ade80;
+      background: rgba(74, 222, 128, 0.08);
+      border:     1px solid rgba(74, 222, 128, 0.2);
+    }
+
+    /* ── Footer note ── */
+    .auth-footer {
+      text-align:  center;
+      margin-top:  1.5rem;
+      font-size:   0.875rem;
+      color:       var(--text-muted);
+    }
+    .auth-footer a {
+      color:           var(--blue);
+      text-decoration: none;
+      font-weight:     500;
+    }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    /* ── Orbs ── */
+    .orb {
+      position:       fixed;
+      border-radius:  50%;
+      filter:         blur(80px);
+      pointer-events: none;
+      z-index:        0;
+    }
+    .orb-1 {
+      width:      420px;
+      height:     420px;
+      background: rgba(37, 99, 235, 0.12);
+      top:        -140px;
+      right:      -100px;
+    }
+    .orb-2 {
+      width:      320px;
+      height:     320px;
+      background: rgba(37, 99, 235, 0.07);
+      bottom:     -80px;
+      left:       -60px;
+    }
+
+    @media (max-width: 480px) {
+      .auth-card { padding: 2rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+
+  <a href="index.html" class="back-link" aria-label="Back to search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    Back to search
+  </a>
+
+  <main class="auth-page">
+    <div class="auth-card">
+      <span class="auth-logo">NYC Housing Finder</span>
+
+      <!-- Tabs -->
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="tab-signup" role="tab" aria-selected="true"  aria-controls="panel-signup">Sign Up</button>
+        <button class="auth-tab"        id="tab-login"  role="tab" aria-selected="false" aria-controls="panel-login">Log In</button>
+      </div>
+
+      <!-- Sign Up panel -->
+      <div class="auth-panel visible" id="panel-signup" role="tabpanel" aria-labelledby="tab-signup">
+        <form id="signupForm" novalidate>
+          <div class="field">
+            <label for="signup-name">Full Name</label>
+            <input type="text"     id="signup-name"     name="name"     placeholder="Jane Smith"        autocomplete="name" />
+            <span  class="field-error" id="err-signup-name"></span>
+          </div>
+          <div class="field">
+            <label for="signup-email">Email Address</label>
+            <input type="email"    id="signup-email"    name="email"    placeholder="jane@example.com"  autocomplete="email" />
+            <span  class="field-error" id="err-signup-email"></span>
+          </div>
+          <div class="field">
+            <label for="signup-password">Password</label>
+            <input type="password" id="signup-password" name="password" placeholder="Min. 8 characters" autocomplete="new-password" />
+            <span  class="field-error" id="err-signup-password"></span>
+          </div>
+          <div class="field">
+            <label for="signup-confirm">Confirm Password</label>
+            <input type="password" id="signup-confirm"  name="confirm"  placeholder="Re-enter password" autocomplete="new-password" />
+            <span  class="field-error" id="err-signup-confirm"></span>
+          </div>
+
+          <button class="auth-submit" id="signupBtn" type="submit">Create Account</button>
+          <p class="form-msg" id="signup-msg"></p>
+        </form>
+
+        <p class="auth-footer">Already have an account? <a href="#" id="goLogin">Log in</a></p>
+      </div>
+
+      <!-- Log In panel -->
+      <div class="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="login-email">Email Address</label>
+            <input type="email"    id="login-email"    name="email"    placeholder="jane@example.com"  autocomplete="email" />
+            <span  class="field-error" id="err-login-email"></span>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" placeholder="Your password"     autocomplete="current-password" />
+            <span  class="field-error" id="err-login-password"></span>
+          </div>
+
+          <button class="auth-submit" id="loginBtn" type="submit">Log In</button>
+          <p class="form-msg" id="login-msg"></p>
+        </form>
+
+        <p class="auth-footer">No account yet? <a href="#" id="goSignup">Sign up free</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ── Tab switching ─────────────────────────────────────────────────────────
+    const tabSignup   = document.getElementById('tab-signup');
+    const tabLogin    = document.getElementById('tab-login');
+    const panelSignup = document.getElementById('panel-signup');
+    const panelLogin  = document.getElementById('panel-login');
+
+    function showTab(tab) {
+      const isSignup = tab === 'signup';
+      tabSignup.classList.toggle('active', isSignup);
+      tabLogin.classList.toggle('active', !isSignup);
+      tabSignup.setAttribute('aria-selected', isSignup);
+      tabLogin.setAttribute('aria-selected', !isSignup);
+      panelSignup.classList.toggle('visible', isSignup);
+      panelLogin.classList.toggle('visible', !isSignup);
+    }
+
+    tabSignup.addEventListener('click', () => showTab('signup'));
+    tabLogin.addEventListener('click',  () => showTab('login'));
+    document.getElementById('goLogin').addEventListener('click',  (e) => { e.preventDefault(); showTab('login');  });
+    document.getElementById('goSignup').addEventListener('click', (e) => { e.preventDefault(); showTab('signup'); });
+
+    // If page was loaded with ?tab=login (e.g. from index.html Login button)
+    if (new URLSearchParams(location.search).get('tab') === 'login') {
+      showTab('login');
+    }
+
+    // ── Validation helpers ────────────────────────────────────────────────────
+    function setError(inputId, errorId, msg) {
+      const input = document.getElementById(inputId);
+      const span  = document.getElementById(errorId);
+      input.classList.toggle('error', !!msg);
+      span.textContent = msg || '';
+      return !!msg;
+    }
+
+    function clearErrors(...errorIds) {
+      errorIds.forEach(id => {
+        document.getElementById(id).textContent = '';
+      });
+    }
+
+    function clearInputErrors(...inputIds) {
+      inputIds.forEach(id => document.getElementById(id).classList.remove('error'));
+    }
+
+    function showFormMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className   = `form-msg ${type}`;
+    }
+
+    function hideFormMsg(id) {
+      document.getElementById(id).className = 'form-msg';
+    }
+
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    // ── Sign Up ───────────────────────────────────────────────────────────────
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideFormMsg('signup-msg');
+
+      const name     = document.getElementById('signup-name').value.trim();
+      const email    = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value;
+      const confirm  = document.getElementById('signup-confirm').value;
+
+      let hasError = false;
+      hasError = setError('signup-name',     'err-signup-name',     !name     ? 'Full name is required.'              : '') || hasError;
+      hasError = setError('signup-email',    'err-signup-email',    !email    ? 'Email address is required.'          :
+                                                                  !EMAIL_RE.test(email) ? 'Enter a valid email address.' : '') || hasError;
+      hasError = setError('signup-password', 'err-signup-password', !password ? 'Password is required.'              :
+                                                                  password.length < 8   ? 'Password must be at least 8 characters.' : '') || hasError;
+      hasError = setError('signup-confirm',  'err-signup-confirm',  !confirm  ? 'Please confirm your password.'      :
+                                                                  confirm !== password   ? 'Passwords do not match.'  : '') || hasError;
+      if (hasError) return;
+
+      const btn = document.getElementById('signupBtn');
+      btn.disabled    = true;
+      btn.textContent = 'Creating account…';
+
+      try {
+        const res  = await fetch('http://localhost:3000/api/auth/signup', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ name, email, password }),
+        });
+        const json = await res.json();
+
+        if (!res.ok) {
+          showFormMsg('signup-msg', json.error || 'Something went wrong. Please try again.', 'error');
+          btn.disabled    = false;
+          btn.textContent = 'Create Account';
+          return;
+        }
+
+        // Store a flash message and redirect
+        sessionStorage.setItem('flash', 'Account created! You can now search listings.');
+        window.location.href = 'index.html';
+
+      } catch {
+        showFormMsg('signup-msg', 'Unable to reach the server. Please try again.', 'error');
+        btn.disabled    = false;
+        btn.textContent = 'Create Account';
+      }
+    });
+
+    // ── Log In ────────────────────────────────────────────────────────────────
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideFormMsg('login-msg');
+
+      const email    = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      let hasError = false;
+      hasError = setError('login-email',    'err-login-email',    !email    ? 'Email address is required.'        :
+                                                                !EMAIL_RE.test(email) ? 'Enter a valid email address.' : '') || hasError;
+      hasError = setError('login-password', 'err-login-password', !password ? 'Password is required.'            : '') || hasError;
+      if (hasError) return;
+
+      const btn = document.getElementById('loginBtn');
+      btn.disabled    = true;
+      btn.textContent = 'Signing in…';
+
+      try {
+        const res  = await fetch('http://localhost:3000/api/auth/login', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ email, password }),
+        });
+        const json = await res.json();
+
+        if (!res.ok) {
+          showFormMsg('login-msg', json.error || 'Login failed. Please check your credentials.', 'error');
+          btn.disabled    = false;
+          btn.textContent = 'Log In';
+          return;
+        }
+
+        // Persist session
+        sessionStorage.setItem('auth_token', json.token);
+        sessionStorage.setItem('auth_user',  JSON.stringify(json.user));
+        window.location.href = 'index.html';
+
+      } catch {
+        showFormMsg('login-msg', 'Unable to reach the server. Please try again.', 'error');
+        btn.disabled    = false;
+        btn.textContent = 'Log In';
+      }
+    });
+
+    // Clear field-level errors on input
+    ['signup-name', 'signup-email', 'signup-password', 'signup-confirm'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById(id).classList.remove('error');
+        const errId = 'err-' + id;
+        if (document.getElementById(errId)) {
+          document.getElementById(errId).textContent = '';
+        }
+      });
+    });
+    ['login-email', 'login-password'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById(id).classList.remove('error');
+        const errId = 'err-' + id;
+        if (document.getElementById(errId)) {
+          document.getElementById(errId).textContent = '';
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
