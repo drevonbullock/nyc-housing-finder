@@ -318,6 +318,10 @@
   </main>
 
   <script>
+    const API_BASE = window.location.hostname === 'localhost'
+      ? 'http://localhost:3000'
+      : '';
+
     // ── Tab switching ─────────────────────────────────────────────────────────
     const tabSignup   = document.getElementById('tab-signup');
     const tabLogin    = document.getElementById('tab-login');
@@ -400,7 +404,7 @@
       btn.textContent = 'Creating account…';
 
       try {
-        const res  = await fetch('http://localhost:3000/api/auth/signup', {
+        const res  = await fetch('${API_BASE}/api/auth/signup', {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({ name, email, password }),
@@ -444,7 +448,7 @@
       btn.textContent = 'Signing in…';
 
       try {
-        const res  = await fetch('http://localhost:3000/api/auth/login', {
+        const res  = await fetch('${API_BASE}/api/auth/login', {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({ email, password }),

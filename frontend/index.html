@@ -479,6 +479,10 @@
   <!-- Injected by JS — not present in DOM until a card is clicked -->
 
   <script>
+    const API_BASE = window.location.hostname === 'localhost'
+      ? 'http://localhost:3000'
+      : '';
+
     // ── Auth state & navbar ──────────────────────────────────────────────────
     try {
       const token   = sessionStorage.getItem('auth_token');
@@ -599,7 +603,7 @@
       resultsSection.scrollIntoView({ behavior: 'smooth' });
 
       try {
-        const res  = await fetch(`http://localhost:3000/api/search?${params}`);
+        const res  = await fetch(`${API_BASE}/api/search?${params}`);
         const json = await res.json();
 
         if (!res.ok) {
@@ -800,7 +804,7 @@
         submitEl.textContent = 'Submitting…';
 
         try {
-          const res  = await fetch('http://localhost:3000/api/notify', {
+          const res  = await fetch('${API_BASE}/api/notify', {
             method:  'POST',
             headers: { 'Content-Type': 'application/json' },
             body:    JSON.stringify({ name, email, phone, project_name: listing.project_name, address }),
