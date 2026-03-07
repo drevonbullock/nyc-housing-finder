@@ -264,6 +264,26 @@
     }
     .modal-btn-apply:hover { background: #1d4ed8; }
 
+    .modal-btn-google {
+      width:        100%;
+      padding:      0.75rem 1rem;
+      background:   transparent;
+      color:        #e2e8f0;
+      font-family:  inherit;
+      font-size:    0.95rem;
+      font-weight:  600;
+      border:       1.5px solid #1e293b;
+      border-radius: 8px;
+      cursor:       pointer;
+      text-decoration: none;
+      display:      flex;
+      align-items:  center;
+      justify-content: center;
+      gap:          0.4rem;
+      transition:   border-color 0.15s;
+    }
+    .modal-btn-google:hover { border-color: rgba(255,255,255,0.25); }
+
     .modal-apply-helper {
       font-size:   0.78rem;
       color:       #64748b;
@@ -730,11 +750,15 @@
           </a>
 
           <div class="modal-actions">
-            <a class="modal-btn-apply" href="https://housingconnect.nyc.gov" target="_blank" rel="noopener noreferrer">
-              Apply on NYC Housing Connect
+            <a class="modal-btn-apply" href="https://housingconnect.nyc.gov/PublicWeb/search?search=${encodeURIComponent(listing.project_name)}" target="_blank" rel="noopener noreferrer">
+              Search on Housing Connect
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             </a>
-            <p class="modal-apply-helper">You'll be redirected to the official NYC affordable housing portal</p>
+            <p class="modal-apply-helper">Can't find it on Housing Connect? Try Google.</p>
+            <a class="modal-btn-google" href="https://www.google.com/search?q=${encodeURIComponent(listing.project_name + ' NYC affordable housing apply')}" target="_blank" rel="noopener noreferrer">
+              Search on Google
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
 
             <button class="modal-btn-notify" id="modalNotifyToggle" type="button">
               Get Notified About This Listing
